@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفيق الحفظ المتقدم</title>
+    <!-- !-- مكتبة لإنشاء الصور --! -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700&display=swap');
+        
+        :root {
+            --primary-color: #00796b;
+            --primary-dark: #004d40;
+            --secondary-color: #ffc107;
+            --light-bg: #f0f7f6;
+            --white-bg: #ffffff;
+            --text-color: #333;
+            --border-color: #ddd;
+            --danger-color: #dc3545;
+        }
+
+        /* --- Theme: Dark Mode --- */
+        body.dark-mode {
+            --primary-color: #26a69a;
+            --primary-dark: #80cbc4;
+            --light-bg: #121212;
+            --white-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --border-color: #444;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif; text-align: center; background-color: var(--light-bg);
+            color: var(--text-color); line-height: 1.8; transition: background-color 0.3s, color 0.3s;
+        }
+        .container {
+            max-width: 800px; margin: 20px auto; padding: 25px; background-color: var(--white-bg);
+            border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: background-color 0.3s;
+        }
+        .hidden { display: none; }
+        h1, h2, h3, h4 { color: var(--primary-dark); font-family: 'Amiri', serif; transition: color 0.3s; }
+        input, select {
+            width: 80%; padding: 12px; font-size: 16px; border: 1px solid var(--border-color);
+            border-radius: 5px; margin-bottom: 15px; font-family: 'Cairo', sans-serif;
+            background-color: var(--white-bg); color: var(--text-color);
+        }
+        button, .button-style {
+            padding: 12px 25px; font-size: 18px; font-weight: bold; cursor: pointer;
+            border: none; border-radius: 5px; background-color: var(--primary-color);
+            color: white; transition: background-color 0.3s; text-decoration: none; display: inline-block; margin: 5px;
+        }
+        button:hover, .button-style:hover { background-color: var(--primary-dark); }
+        button:disabled { background-color: #999; cursor: not-allowed; }
+        
+        /* --- Heatmap Styles --- */
+        #hifz-heatmap {
+            display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px;
+            margin: 20px 0; direction: ltr;
+        }
+        .heatmap-cell {
+            width: 100%; padding-bottom: 100%; /* Aspect ratio 1:1 */
+            background-color: #eee; border-radius: 2px; position: relative;
+        }
+        body.dark-mode .heatmap-cell { background-color: #333; }
+        .heatmap-cell[data-level='4'] { background-color: #004d40; } /* Mastered */
+        .heatmap-cell[data-level='3'] { background-color: #4caf50; } /* Good */
+        .heatmap-cell[data-level='2'] { background-color: #ffc107; } /* Medium */
+        .heatmap-cell[data-level='1'] { background-color: #ff8a65; } /* Weak */
+        .heatmap-cell .tooltip {
+            visibility: hidden; width: 120px; background-color: #555; color: #fff;
+            text-align: center; border-radius: 6px; padding: 5px 0;
+            position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -60px;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .heatmap-cell:hover .tooltip { visibility: visible; opacity: 1; }
+
+        /* --- Meaning Modal Styles --- */
+        .meaning-modal-content { text-align: right; }
+        .meaning-modal-content h4 { border-bottom: 2px solid var(--primary-color); padding-bottom: 10px; }
+
+        /* --- Other styles --- */
+        #motivation-features { display: flex; justify-content: space-around; align-items: center; background-color: #e0f2f1; padding: 10px; border-radius: 8px; margin: 20px 0; }
+        body.dark-mode #motivation-features { background-color: #2a2a2a; }
+        .feature-box { text-align: center; }
+        .feature-box .icon { font-size: 1.8em; }
+        .feature-box p { margin: 0; font-weight: bold; color: var(--primary-dark); }
+        .feature-box span { font-size: 12px; }
+        #xp-bar-container { width: 100%; background-color: #e0e0e0; border-radius: 5px; margin-top: 5px; height: 10px; }
+        #xp-bar { width: 0%; height: 100%; background-color: var(--primary-color); border-radius: 5px; transition: width 0.5s ease-in-out; }
+        #xp-text { font-size: 12px; font-weight: bold; }
+        #profile-screen .profile-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: start; }
+        #progress-tree-container { border: 2px solid var(--border-color); border-radius: 8px; padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        #progress-tree { font-size: 5em; transition: transform 0.5s; }
+        .achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 15px; }
+        .achievement-card { border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; opacity: 0.5; }
+        .achievement-card.unlocked { opacity: 1; border-color: var(--primary-color); background-color: #f0f7f6; }
+        body.dark-mode .achievement-card.unlocked { background-color: #2a2a2a; }
+        .achievement-card .icon { font-size: 2em; }
+        .achievement-card h5 { margin: 5px 0; font-size: 14px; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); }
+        .modal-content { background-color: var(--white-bg); margin: 10% auto; padding: 30px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 10px; text-align: center; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from {opacity: 0; transform: scale(0.9);} to {opacity: 1; transform: scale(1);} }
+        .close-button { color: #aaa; float: left; font-size: 28px; font-weight: bold; cursor: pointer; }
+        #feedback-area { font-size: 1.2em; font-weight: bold; padding: 10px; border-radius: 5px; margin-top: 15px; }
+        .correct-feedback { color: #155724; background-color: #d4edda; }
+        .wrong-feedback { color: #721c24; background-color: #f8d7da; }
+        .motivational-feedback { color: var(--primary-dark); background-color: #e0f2f1; }
+        body.dark-mode .correct-feedback { color: #d4edda; background-color: #155724; }
+        body.dark-mode .wrong-feedback { color: #f8d7da; background-color: #721c24; }
+        body.dark-mode .motivational-feedback { color: #80cbc4; background-color: #2a2a2a; }
+        #question-area { margin-top: 20px; padding: 15px; position: relative; }
+        audio { width: 100%; margin: 15px 0; }
+        .interactive-area { display: flex; justify-content: center; gap: 15px; margin: 20px 0; flex-wrap: wrap; direction: ltr; }
+        .choice-box, .number-box { padding: 15px 20px; border: 2px solid var(--border-color); border-radius: 10px; font-size: 20px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .choice-box:hover, .number-box:hover { background-color: #e0f2f1; border-color: var(--primary-color); }
+        body.dark-mode .choice-box:hover, body.dark-mode .number-box:hover { background-color: #2a2a2a; }
+        .number-box.selected { background-color: var(--primary-color); color: white; }
+        .option-div { margin: 10px 0; padding: 15px; border: 2px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 20px; font-family: 'Amiri', serif; text-align: right; }
+        .option-div:hover { background-color: #e0f2f1; border-color: var(--primary-color); }
+        body.dark-mode .option-div:hover { background-color: #2a2a2a; }
+        .loader { border: 8px solid #f3f3f3; border-radius: 50%; border-top: 8px solid var(--primary-color); width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .correct-answer { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .wrong-answer { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+        #progress-container { width: 100%; background-color: #e0e0e0; border-radius: 5px; margin-top: 10px; }
+        #progress-bar { width: 0%; height: 10px; background-color: var(--primary-color); border-radius: 5px; transition: width 0.5s ease-in-out; }
+        #progress-counter { font-size: 16px; color: #555; margin-bottom: 5px; }
+        body.dark-mode #progress-counter { color: #aaa; }
+        .error-review-item { border: 2px solid #f8d7da; padding: 15px; margin-bottom: 20px; border-radius: 8px; text-align: right; }
+        .correct-text { color: #155724; font-weight: bold; }
+        #challenge-link-container { margin-top: 20px; padding: 15px; background-color: #e0f2f1; border: 1px dashed var(--primary-color); border-radius: 5px; }
+        body.dark-mode #challenge-link-container { background-color: #2a2a2a; }
+        #challenge-link { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid var(--primary-color); border-radius: 5px; direction: ltr; }
+        #profile-screen .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; text-align: center; }
+        .stat-card { background-color: #f8f9fa; padding: 15px; border-radius: 8px; }
+        body.dark-mode .stat-card { background-color: #2a2a2a; }
+        .stat-card h5 { margin: 0 0 10px 0; font-size: 1em; }
+        .stat-card p { font-size: 1.5em; font-weight: bold; color: var(--primary-color); margin: 0; }
+        #hafiz-card { display: none; width: 400px; padding: 20px; background: linear-gradient(135deg, #e0f2f1, #ffffff); border: 2px solid var(--primary-color); border-radius: 15px; font-family: 'Cairo', sans-serif; color: var(--primary-dark); }
+        #hafiz-card h2 { font-family: 'Amiri', serif; }
+        #hafiz-card .tree { font-size: 4em; }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen" class="container">
+        <h1>رفيق الحفظ المتقدم</h1>
+        <p>أهلاً بك <strong id="welcome-name"></strong>! <span id="user-title" style="color: var(--primary-color); font-weight: bold;"></span></p>
+        
+        <div id="motivation-features">
+            <div class="feature-box">
+                <div class="icon">🔥</div>
+                <p><span id="streak-counter">0</span></p>
+                <span>سلسلة يومية</span>
+            </div>
+            <div class="feature-box" style="flex-grow: 1; padding: 0 10px;">
+                <div id="xp-text">المستوى 1 (0/100)</div>
+                <div id="xp-bar-container"><div id="xp-bar"></div></div>
+                <span>نقاط الخبرة</span>
+            </div>
+            <div class="feature-box">
+                <div class="icon">🏆</div>
+                <p><span id="achievements-counter">0</span></p>
+                <span>الإنجازات</span>
+            </div>
+        </div>
+
+        <button id="smart-review-btn" class="button-style" style="background-color: var(--secondary-color); color: var(--primary-dark);">🚀 ابدأ المراجعة الذكية</button>
+        
+        <hr style="margin: 20px 0;">
+
+        <input type="text" id="userName" placeholder="أدخل اسمك للبدء">
+        <br>
+        <input type="number" id="pageNumber" placeholder="أو أدخل رقم صفحة (1-604)" min="1" max="604">
+        
+        <br><br>
+        <button id="startButton">ابدأ الاختبار</button>
+        <button id="profileButton" class="button-style" style="background-color: #555;">ملفي الشخصي</button>
+        <div id="loader" class="loader hidden"></div>
+    </div>
+
+    <div id="profile-screen" class="container hidden">
+        <h2>ملفي الشخصي: <span id="profileName"></span></h2>
+        <button id="share-card-btn">شارك بطاقة الحافظ</button>
+        <button id="theme-toggle-btn">الوضع الليلي</button>
+        <hr>
+        <h3>خريطة الحفظ الحرارية</h3>
+        <div id="hifz-heatmap"></div>
+        <hr>
+        <div class="profile-grid">
+            <div id="progress-tree-container">
+                <h4>شجرة الحفظ</h4>
+                <div id="progress-tree">🌱</div>
+                <p><span id="mastered-pages-count">0</span>/604 صفحات متقنة</p>
+            </div>
+            <div>
+                <h4>🏅 إنجازاتك</h4>
+                <div id="achievements-container" class="achievements-grid"></div>
+            </div>
+        </div>
+        <hr>
+        <h3>📊 إحصائياتك المتقدمة</h3>
+        <div id="advanced-stats-container" class="stats-grid"></div>
+        <hr>
+        <button onclick="showStartScreen()">العودة للقائمة الرئيسية</button>
+    </div>
+
+    <div id="quiz-screen" class="container hidden">
+        <div id="progress-counter"></div>
+        <div id="progress-container"><div id="progress-bar"></div></div>
+        <hr>
+        <div id="question-area"></div>
+        <div id="feedback-area" class="hidden"></div>
+        <button id="meaning-btn" class="button-style hidden" style="background-color: #42a5f5;">اكتشف المعنى</button>
+    </div>
+
+    <div id="error-review-screen" class="container hidden">
+        <h2>مراجعة الأخطاء</h2>
+        <div id="error-list"></div>
+        <button id="show-final-result-button">عرض النتيجة النهائية</button>
+    </div>
+
+    <div id="result-screen" class="container hidden">
+        <h2>النتيجة النهائية</h2>
+        <p>أحسنت يا <span id="resultName"></span>!</p>
+        <p>نتيجتك هي: <span id="finalScore"></span></p>
+        <p>+<span id="xp-gained-text"></span> نقطة خبرة!</p>
+        <div id="challenge-link-container">
+            <p>هل تريد تحدي صديق؟ شارك معه هذا الرابط!</p>
+            <input type="text" id="challenge-link" readonly>
+            <button onclick="copyChallengeLink()">نسخ الرابط</button>
+        </div>
+        <br>
+        <button onclick="location.reload()">إجراء اختبار جديد</button>
+    </div>
+
+    <div id="daily-reward-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-daily-modal">&times;</span>
+            <div class="icon">🎁</div>
+            <h2>مكافأة اليوم!</h2>
+            <p id="reward-text" style="font-size: 1.2em; font-weight: bold;"></p>
+        </div>
+    </div>
+
+    <div id="meaning-modal" class="modal">
+        <div class="modal-content meaning-modal-content">
+            <span class="close-button" id="close-meaning-modal">&times;</span>
+            <div id="meaning-content"><div class="loader"></div></div>
+        </div>
+    </div>
+
+    <div id="hafiz-card">
+        <h2>بطاقة الحافظ</h2>
+        <h3 id="card-name"></h3>
+        <p id="card-title" style="color: var(--primary-color);"></p>
+        <div id="card-tree" class="tree"></div>
+        <p><strong>المستوى:</strong> <span id="card-level"></span></p>
+        <p><strong>الصفحات المتقنة:</strong> <span id="card-mastered"></span></p>
+        <p><strong>الإنجازات:</strong> <span id="card-achievements"></span></p>
+        <p style="font-size: 10px; margin-top: 15px;">تم إنشاؤها عبر تطبيق رفيق الحفظ المتقدم</p>
+    </div>
+
+    <script>
+        // --- DOM Element Variables ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const errorReviewScreen = document.getElementById('error-review-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const profileScreen = document.getElementById('profile-screen');
+        const loader = document.getElementById('loader');
+        const userNameInput = document.getElementById('userName');
+        const pageNumberInput = document.getElementById('pageNumber');
+        const startButton = document.getElementById('startButton');
+        const profileButton = document.getElementById('profileButton');
+        const questionArea = document.getElementById('question-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const progressCounter = document.getElementById('progress-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const errorList = document.getElementById('error-list');
+        const showFinalResultButton = document.getElementById('show-final-result-button');
+        const challengeLinkInput = document.getElementById('challenge-link');
+        const welcomeName = document.getElementById('welcome-name');
+        const userTitle = document.getElementById('user-title');
+        const profileName = document.getElementById('profileName');
+        const resultName = document.getElementById('resultName');
+        const finalScore = document.getElementById('finalScore');
+        const xpGainedText = document.getElementById('xp-gained-text');
+        const smartReviewBtn = document.getElementById('smart-review-btn');
+        const hifzHeatmap = document.getElementById('hifz-heatmap');
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const meaningBtn = document.getElementById('meaning-btn');
+        const meaningModal = document.getElementById('meaning-modal');
+        const closeMeaningModal = document.getElementById('close-meaning-modal');
+        const meaningContent = document.getElementById('meaning-content');
+        const advancedStatsContainer = document.getElementById('advanced-stats-container');
+        const shareCardBtn = document.getElementById('share-card-btn');
+        const hafizCard = document.getElementById('hafiz-card');
+        const motivationFeatures = document.getElementById('motivation-features');
+        const streakCounter = document.getElementById('streak-counter');
+        const xpText = document.getElementById('xp-text');
+        const xpBar = document.getElementById('xp-bar');
+        const achievementsCounter = document.getElementById('achievements-counter');
+        const dailyRewardModal = document.getElementById('daily-reward-modal');
+        const closeDailyModal = document.getElementById('close-daily-modal');
+        const rewardText = document.getElementById('reward-text');
+        const progressTreeContainer = document.getElementById('progress-tree-container');
+        const progressTree = document.getElementById('progress-tree');
+        const masteredPagesCount = document.getElementById('mastered-pages-count');
+        const achievementsContainer = document.getElementById('achievements-container');
+
+        // --- State & Definitions ---
+        let pageAyahs = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalQuestions = 10;
+        let audioQueue = [];
+        let audioPlayer = new Audio();
+        let errorLog = [];
+        let currentQuestionData = {};
+        let currentAyahForMeaning = null;
+
+        const motivationalMessages = {
+            comeback: "أهلاً بعودتك! سعداء برؤيتك مجدداً. لنكمل رحلة المراجعة.",
+            perfectScore: "ما شاء الله! درجة كاملة! هذا إتقان حقيقي.",
+            newBest: "تقدم ملحوظ ومبارك. استمر على هذا المنوال.",
+            struggle: "لا بأس، كل الحفاظ يمرون بهذه المرحلة. خذ نفساً عميقاً وأكمل."
+        };
+        const achievements = {
+            firstTest: { id: 'firstTest', title: 'الحافظ الجديد', desc: 'أكمل أول اختبار لك بنجاح.', unlocked: false },
+            tenTests: { id: 'tenTests', title: 'المثابر', desc: 'أكمل 10 اختبارات.', unlocked: false },
+            perfectScore: { id: 'perfectScore', title: 'المتقِن', desc: 'حقق الدرجة الكاملة في أي اختبار.', unlocked: false },
+            fivePerfect: { id: 'fivePerfect', title: 'نجم الحفظ', desc: 'حقق الدرجة الكاملة في 5 صفحات مختلفة.', unlocked: false },
+            sendChallenge: { id: 'sendChallenge', title: 'المتحدي', desc: 'أرسل تحدياً إلى صديق.', unlocked: false }
+        };
+        const levels = [0, 100, 250, 500, 1000, 2000, 5000, 10000];
+        const titles = ["حافظ ناشئ", "حافظ مجتهد", "حافظ متقدم", "حافظ متقن", "نجم الحفظ", "سيد الحفاظ", "إمام الحفاظ"];
+        const dailyRewards = [
+            { type: 'xp', value: 50, text: "لقد حصلت على 50 نقطة خبرة إضافية!" },
+            { type: 'info', text: "معلومة: أطول سورة في القرآن هي سورة البقرة." }
+        ];
+
+        const shuffleArray = array => array.sort(() => 0.5 - Math.random());
+
+        // --- Initialization ---
+        window.onload = () => {
+            const lastUsedName = localStorage.getItem('lastUserName');
+            if (lastUsedName) {
+                userNameInput.value = lastUsedName;
+                updateAllUI(lastUsedName);
+            }
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeToggleBtn.textContent = "الوضع النهاري";
+            }
+        };
+
+        // --- Event Listeners ---
+        startButton.addEventListener('click', startStandardTest);
+        profileButton.addEventListener('click', () => showProfileScreen(userNameInput.value));
+        themeToggleBtn.addEventListener('click', toggleTheme);
+        smartReviewBtn.addEventListener('click', startSmartReview);
+        meaningBtn.addEventListener('click', showMeaning);
+        closeMeaningModal.onclick = () => meaningModal.style.display = "none";
+        closeDailyModal.onclick = () => dailyRewardModal.style.display = "none";
+        shareCardBtn.addEventListener('click', generateAndShareCard);
+        showFinalResultButton.addEventListener('click', () => {
+            errorReviewScreen.classList.add('hidden');
+            showResults();
+        });
+        userNameInput.addEventListener('input', () => updateAllUI(userNameInput.value));
+
+        // --- Core User Data & UI Management ---
+        function getUserData(userName) {
+            const defaultData = {
+                xp: 0, level: 1, lastTestDate: null, testsCompleted: 0,
+                pageScores: {}, errorTypes: {}, totalCorrect: 0,
+                streak: 0, lastRewardDate: null,
+                achievements: JSON.parse(JSON.stringify(achievements))
+            };
+            const data = localStorage.getItem(`userData_${userName}`);
+            return data ? { ...defaultData, ...JSON.parse(data) } : defaultData;
+        }
+
+        function saveUserData(userName, data) {
+            localStorage.setItem(`userData_${userName}`, JSON.stringify(data));
+        }
+
+        function updateAllUI(userName) {
+            if (!userName) {
+                welcomeName.textContent = '';
+                userTitle.textContent = '';
+                return;
+            }
+            const userData = getUserData(userName);
+            welcomeName.textContent = userName;
+            userTitle.textContent = titles[userData.level - 1] || titles[titles.length - 1];
+            
+            streakCounter.textContent = userData.streak;
+            achievementsCounter.textContent = Object.values(userData.achievements).filter(a => a.unlocked).length;
+
+            const currentLevelXP = levels[userData.level - 1];
+            const nextLevelXP = levels[userData.level] || (currentLevelXP * 2);
+            const xpInLevel = userData.xp - currentLevelXP;
+            const xpForLevel = nextLevelXP - currentLevelXP;
+            const xpPercentage = Math.min(100, (xpInLevel / xpForLevel) * 100);
+            xpBar.style.width = `${xpPercentage}%`;
+            xpText.textContent = `المستوى ${userData.level} (${xpInLevel}/${xpForLevel})`;
+        }
+
+        function showProfileScreen(userName) {
+            if (!userName) {
+                alert('الرجاء إدخال اسمك أولاً.');
+                return;
+            }
+            startScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            profileScreen.classList.remove('hidden');
+            profileName.textContent = userName;
+            
+            const userData = getUserData(userName);
+            const masteredCount = Object.values(userData.pageScores || {}).filter(s => s === 10).length;
+            masteredPagesCount.textContent = masteredCount;
+            const treeEmojis = ['🌱', '🌿', '🌳', '🌳✨', '🌳🌟'];
+            const treeIndex = Math.min(Math.floor(masteredCount / 50), treeEmojis.length - 1);
+            progressTree.textContent = treeEmojis[treeIndex];
+
+            achievementsContainer.innerHTML = '';
+            for (const key in userData.achievements) {
+                const ach = userData.achievements[key];
+                const card = document.createElement('div');
+                card.className = `achievement-card ${ach.unlocked ? 'unlocked' : ''}`;
+                card.innerHTML = `<div class="icon">${ach.unlocked ? '✅' : '🔒'}</div><h5>${ach.title}</h5>`;
+                achievementsContainer.appendChild(card);
+            }
+
+            buildHeatmap(userName);
+            showAdvancedStats(userName);
+        }
+
+        function showStartScreen() {
+            profileScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            updateAllUI(userNameInput.value);
+        }
+
+        // --- New Feature Functions ---
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggleBtn.textContent = "الوضع النهاري";
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggleBtn.textContent = "الوضع الليلي";
+            }
+        }
+
+// --- تتمة الكود ---
+        function startSmartReview() {
+            const userName = userNameInput.value;
+            if (!userName) {
+                alert('الرجاء إدخال اسمك أولاً.');
+                return;
+            }
+            const userData = getUserData(userName);
+            let pageToReview = 1;
+            const weakPages = Object.entries(userData.pageScores || {})
+                .filter(([page, score]) => score < 8)
+                .map(([page, score]) => parseInt(page));
+            
+            if (weakPages.length > 0) {
+                pageToReview = weakPages[Math.floor(Math.random() * weakPages.length)];
+                alert(`المراجعة الذكية: سنراجع اليوم صفحة ${pageToReview} لأنها تحتاج لبعض التركيز.`);
+            } else {
+                pageToReview = Math.floor(Math.random() * 604) + 1;
+                alert(`المراجعة الذكية: تم اختيار صفحة ${pageToReview} عشوائياً لتنشيط الذاكرة.`);
+            }
+            
+            pageNumberInput.value = pageToReview;
+            startStandardTest();
+        }
+
+        function buildHeatmap(userName) {
+            const userData = getUserData(userName);
+            hifzHeatmap.innerHTML = '';
+            for (let i = 1; i <= 604; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'heatmap-cell';
+                const score = userData.pageScores?.[i];
+                let level = 0;
+                if (score === 10) level = 4;
+                else if (score >= 8) level = 3;
+                else if (score >= 5) level = 2;
+                else if (score > 0) level = 1;
+                cell.dataset.level = level;
+                cell.innerHTML = `<span class="tooltip">صفحة ${i}<br>أفضل درجة: ${score || 'لم تختبر'}</span>`;
+                hifzHeatmap.appendChild(cell);
+            }
+        }
+
+        async function showMeaning() {
+            if (!currentAyahForMeaning) return;
+            meaningModal.style.display = 'block';
+            meaningContent.innerHTML = '<div class="loader"></div>';
+            
+            try {
+                const response = await fetch(`https://api.quran.com/api/v4/quran/tafsirs/1?verse_key=${currentAyahForMeaning.surah.number}:${currentAyahForMeaning.numberInSurah}`);
+                const data = await response.json();
+                if (data.tafsir) {
+                    meaningContent.innerHTML = `
+                        <h4>تفسير ميسر للآية:</h4>
+                        <p>${currentAyahForMeaning.text} [${currentAyahForMeaning.surah.name}: ${currentAyahForMeaning.numberInSurah}]</p>
+                        <p>${data.tafsir.text.replace(/<[^>]*>/g, '')}</p>
+                    `;
+                } else { throw new Error('Tafsir not found'); }
+            } catch (error) {
+                meaningContent.innerHTML = '<p>عفواً، لم نتمكن من جلب التفسير حالياً.</p>';
+                console.error("Tafsir API error:", error);
+            }
+        }
+
+        function showMotivationalMessage(type) {
+            const message = motivationalMessages[type];
+            if (message) {
+                feedbackArea.textContent = message;
+                feedbackArea.className = 'motivational-feedback';
+                feedbackArea.classList.remove('hidden');
+            }
+        }
+
+        function generateAndShareCard() {
+            const userName = userNameInput.value;
+            if (!userName) return;
+            const userData = getUserData(userName);
+            const masteredCount = Object.values(userData.pageScores || {}).filter(s => s === 10).length;
+            const unlockedAchievements = Object.values(userData.achievements).filter(a => a.unlocked).length;
+            
+            document.getElementById('card-name').textContent = userName;
+            document.getElementById('card-title').textContent = titles[userData.level - 1] || '';
+            document.getElementById('card-level').textContent = userData.level;
+            document.getElementById('card-mastered').textContent = masteredCount;
+            document.getElementById('card-achievements').textContent = unlockedAchievements;
+            const treeEmojis = ['🌱', '🌿', '🌳', '🌳✨', '🌳🌟'];
+            const treeIndex = Math.min(Math.floor(masteredCount / 50), treeEmojis.length - 1);
+            document.getElementById('card-tree').textContent = treeEmojis[treeIndex];
+
+            hafizCard.style.display = 'block';
+            html2canvas(hafizCard, { backgroundColor: null, scale: 2 }).then(canvas => {
+                hafizCard.style.display = 'none';
+                const image = canvas.toDataURL("image/png");
+                const link = document.createElement('a');
+                link.href = image;
+                link.download = `بطاقة-الحافظ-${userName}.png`;
+                link.click();
+            });
+        }
+
+        // --- Core Quiz Functions ---
+        async function startStandardTest() {
+            const userName = userNameInput.value;
+            const pageNumber = pageNumberInput.value;
+            if (!userName || !pageNumber) {
+                alert('الرجاء إدخال اسم ورقم صفحة.');
+                return;
+            }
+            localStorage.setItem('lastUserName', userName);
+            const success = await fetchDataForPage(pageNumber);
+            if (success) {
+                startScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                profileScreen.classList.add('hidden');
+                currentQuestionIndex = 0;
+                score = 0;
+                errorLog = [];
+                displayQuestion();
+            }
+        }
+
+        async function fetchDataForPage(pageNumber) {
+            loader.classList.remove('hidden');
+            startButton.disabled = true;
+            try {
+                const response = await fetch(`https://api.alquran.cloud/v1/page/${pageNumber}/ar.alafasy`);
+                const pageData = await response.json();
+                loader.classList.add('hidden');
+                startButton.disabled = false;
+                if (pageData.code === 200 && pageData.data.ayahs.length > 0) {
+                    pageAyahs = pageData.data.ayahs;
+                    return true;
+                } else {
+                    alert('حدث خطأ في جلب بيانات الصفحة.');
+                    return false;
+                }
+            } catch (error) {
+                console.error("Error fetching data:", error);
+                loader.classList.add('hidden');
+                startButton.disabled = false;
+                alert('لا يمكن الوصول إلى الخادم. تحقق من اتصالك بالإنترنت.');
+                return false;
+            }
+        }
+
+        function displayQuestion() {
+            if (currentQuestionIndex >= totalQuestions) {
+                endQuiz();
+                return;
+            }
+            updateProgress();
+            feedbackArea.classList.add('hidden');
+            meaningBtn.classList.add('hidden');
+            const questionTypes = ['chooseNext', 'choosePrevious', 'locateAyah', 'completeAyah', 'completeLastWord', 'linkStartEnd'];
+            const randomType = shuffleArray(questionTypes)[0];
+            questionArea.innerHTML = `<div class="loader"></div>`;
+            setTimeout(() => {
+                try {
+                    currentQuestionData = { type: randomType };
+                    switch (randomType) {
+                        case 'chooseNext': generateChooseNextQuestion(); break;
+                        case 'choosePrevious': generateChoosePreviousQuestion(); break;
+                        case 'locateAyah': generateLocateAyahQuestion(); break;
+                        case 'completeAyah': generateCompleteAyahQuestion(); break;
+                        case 'completeLastWord': generateCompleteLastWordQuestion(); break;
+                        case 'linkStartEnd': generateLinkStartEndQuestion(); break;
+                        default: generateChooseNextQuestion();
+                    }
+                } catch (e) {
+                    console.error("Failed to generate question type:", randomType, e);
+                    generateChooseNextQuestion();
+                }
+                currentQuestionIndex++;
+            }, 300);
+        }
+
+        function handleResult(isCorrect, correctAnswerText, questionAyah) {
+            const interactiveElements = questionArea.querySelectorAll('.choice-box, .option-div, button');
+            interactiveElements.forEach(el => el.style.pointerEvents = 'none');
+            
+            if (isCorrect) {
+                score++;
+                feedbackArea.textContent = 'إجابة صحيحة! أحسنت.';
+                feedbackArea.className = 'correct-feedback';
+                currentAyahForMeaning = questionAyah;
+                meaningBtn.classList.remove('hidden');
+            } else {
+                feedbackArea.textContent = `إجابة خاطئة.`;
+                feedbackArea.className = 'wrong-feedback';
+                currentQuestionData.correctAnswer = correctAnswerText;
+                currentQuestionData.questionHTML = questionArea.innerHTML;
+                errorLog.push(currentQuestionData);
+                
+                const userData = getUserData(userNameInput.value);
+                const questionType = currentQuestionData.type;
+                userData.errorTypes[questionType] = (userData.errorTypes[questionType] || 0) + 1;
+                saveUserData(userNameInput.value, userData);
+            }
+            feedbackArea.classList.remove('hidden');
+            setTimeout(displayQuestion, 3000);
+        }
+
+        function endQuiz() {
+            progressBar.style.width = '100%';
+            if (errorLog.length > 0) {
+                quizScreen.classList.add('hidden');
+                errorReviewScreen.classList.remove('hidden');
+                displayErrorReview();
+            } else {
+                showResults();
+            }
+        }
+
+        function displayErrorReview() {
+            errorList.innerHTML = '';
+            errorLog.forEach(error => {
+                const item = document.createElement('div');
+                item.className = 'error-review-item';
+                item.innerHTML = `<h4>سؤال خاطئ</h4>
+                                  <div>${error.questionHTML.replace(/<button.*<\/button>/g, '')}</div>
+                                  <p>الإجابة الصحيحة: <span class="correct-text">${error.correctAnswer}</span></p>`;
+                item.querySelectorAll('.choice-box, .option-div, .number-box').forEach(el => {
+                    el.style.pointerEvents = 'none';
+                    if (el.dataset.correct !== 'true') {
+                        el.style.opacity = '0.5';
+                    } else {
+                        el.classList.add('correct-answer');
+                    }
+                });
+                errorList.appendChild(item);
+            });
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            const userName = userNameInput.value;
+            const page = pageNumberInput.value;
+            
+            resultName.textContent = userName;
+            finalScore.textContent = `${score} من ${totalQuestions}`;
+            
+            const xpGained = 10 + (score * 2);
+            xpGainedText.textContent = xpGained;
+            
+            let userData = getUserData(userName);
+            userData.xp = (userData.xp || 0) + xpGained;
+            userData.totalCorrect = (userData.totalCorrect || 0) + score;
+            userData.testsCompleted = (userData.testsCompleted || 0) + 1;
+
+            const oldBestScore = userData.pageScores?.[page] || 0;
+            if (score > oldBestScore) {
+                showMotivationalMessage('newBest');
+                userData.pageScores = { ...userData.pageScores, [page]: score };
+            }
+            if (score === totalQuestions) {
+                showMotivationalMessage('perfectScore');
+            }
+
+            // Level up check
+            const currentLevel = userData.level;
+            while (userData.xp >= (levels[userData.level] || Infinity)) {
+                userData.level++;
+            }
+            if (userData.level > currentLevel) {
+                alert(`🎉 تهانينا! لقد وصلت إلى المستوى ${userData.level}!`);
+            }
+
+            // Daily Streak & Reward
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+            if (userData.lastTestDate === yesterday) {
+                userData.streak++;
+            } else if (userData.lastTestDate !== today) {
+                userData.streak = 1;
+            }
+            if (userData.lastRewardDate !== today) {
+                grantDailyReward(userName);
+                userData.lastRewardDate = today;
+            }
+            userData.lastTestDate = today;
+
+            // Achievements
+            checkAndGrantAchievements(userName, score, totalQuestions);
+
+            saveUserData(userName, userData);
+            generateChallengeLink();
+            updateAllUI(userName);
+        }
+
+        function grantDailyReward(userName) {
+            const reward = shuffleArray(dailyRewards)[0];
+            rewardText.textContent = reward.text;
+            if (reward.type === 'xp') {
+                let userData = getUserData(userName);
+                userData.xp += reward.value;
+                saveUserData(userName, userData);
+            }
+            dailyRewardModal.style.display = 'block';
+        }
+
+        function checkAndGrantAchievements(userName, score, totalQuestions) {
+            let userData = getUserData(userName);
+            let newAchievement = false;
+            
+            if (!userData.achievements.firstTest.unlocked) {
+                userData.achievements.firstTest.unlocked = true; newAchievement = true;
+            }
+            if (userData.testsCompleted >= 10 && !userData.achievements.tenTests.unlocked) {
+                userData.achievements.tenTests.unlocked = true; newAchievement = true;
+            }
+            if (score === totalQuestions && !userData.achievements.perfectScore.unlocked) {
+                userData.achievements.perfectScore.unlocked = true; newAchievement = true;
+            }
+            const perfectScoresCount = Object.values(userData.pageScores).filter(s => s === 10).length;
+            if (perfectScoresCount >= 5 && !userData.achievements.fivePerfect.unlocked) {
+                userData.achievements.fivePerfect.unlocked = true; newAchievement = true;
+            }
+            
+            if (newAchievement) {
+                alert("🎉 لقد حصلت على إنجاز جديد! تفحصه في ملفك الشخصي.");
+                saveUserData(userName, userData);
+            }
+        }
+
+        function copyChallengeLink() {
+            challengeLinkInput.select();
+            document.execCommand('copy');
+            alert('تم نسخ رابط التحدي!');
+            
+            let userData = getUserData(userNameInput.value);
+            if (!userData.achievements.sendChallenge.unlocked) {
+                userData.achievements.sendChallenge.unlocked = true;
+                alert("🎉 لقد حصلت على إنجاز 'المتحدي'!");
+                saveUserData(userNameInput.value, userData);
+            }
+        }
+
+        function updateProgress() {
+            progressCounter.textContent = `السؤال ${currentQuestionIndex + 1} من ${totalQuestions}`;
+            progressBar.style.width = `${((currentQuestionIndex) / totalQuestions) * 100}%`;
+        }
+        
+        function generateChallengeLink() {
+            const params = {
+                page: pageNumberInput.value,
+                count: totalQuestions
+            };
+            const encodedParams = btoa(JSON.stringify(params));
+            const link = `${window.location.origin}${window.location.pathname}?challenge=${encodedParams}`;
+            challengeLinkInput.value = link;
+        }
+
+        function showAdvancedStats(userName) {
+            const userData = getUserData(userName);
+            const totalQuestionsAnswered = userData.testsCompleted * totalQuestions;
+            const accuracy = totalQuestionsAnswered > 0 ? Math.round((userData.totalCorrect / totalQuestionsAnswered) * 100) : 0;
+            
+            const weakPoint = Object.entries(userData.errorTypes)
+                                .sort((a, b) => b[1] - a[1])[0]?.[0] || "لا يوجد";
+
+            advancedStatsContainer.innerHTML = `
+                <div class="stat-card"><h5>معدل الدقة</h5><p>${accuracy}%</p></div>
+                <div class="stat-card"><h5>نقطة للتحسين</h5><p>${weakPoint}</p></div>
+                <div class="stat-card"><h5>إجمالي الاختبارات</h5><p>${userData.testsCompleted}</p></div>
+            `;
+        }
+
+        // --- All Question Generators ---
+        function addChoiceListeners(correctAnswerText, questionAyah) {
+            questionArea.querySelectorAll('.choice-box, .option-div').forEach(el => {
+                if (el.dataset.listenerAttached) return;
+                el.dataset.listenerAttached = 'true';
+                el.addEventListener('click', () => {
+                    const isCorrect = el.dataset.correct === 'true';
+                    handleResult(isCorrect, correctAnswerText, questionAyah);
+                    el.classList.add(isCorrect ? 'correct-answer' : 'wrong-answer');
+                    if (!isCorrect) {
+                        const correctEl = questionArea.querySelector('[data-correct="true"]');
+                        if (correctEl) correctEl.classList.add('correct-answer');
+                    }
+                });
+            });
+        }
+
+        function generateChooseNextQuestion() {
+            if (pageAyahs.length < 2) return generateCompleteLastWordQuestion();
+            const startIndex = Math.floor(Math.random() * (pageAyahs.length - 1));
+            const questionAyah = pageAyahs[startIndex];
+            const correctNextAyah = pageAyahs[startIndex + 1];
+            let wrongOptions = pageAyahs.filter(a => a.number !== correctNextAyah.number && a.number !== questionAyah.number).slice(0, 2);
+            const options = shuffleArray([correctNextAyah, ...wrongOptions]);
+            questionArea.innerHTML = `<h3>السؤال ${currentQuestionIndex + 1}: استمع واختر الآية التالية</h3><audio controls autoplay src="${questionAyah.audio}"></audio>${options.map(opt => `<div class="option-div" data-correct="${opt.number === correctNextAyah.number}">${opt.text}</div>`).join('')}`;
+            addChoiceListeners(correctNextAyah.text, questionAyah);
+        }
+
+        function generateChoosePreviousQuestion() {
+            if (pageAyahs.length < 2) return generateChooseNextQuestion();
+            const startIndex = Math.floor(Math.random() * (pageAyahs.length - 1)) + 1;
+            const questionAyah = pageAyahs[startIndex];
+            const correctPreviousAyah = pageAyahs[startIndex - 1];
+            let wrongOptions = pageAyahs.filter(a => a.number !== correctPreviousAyah.number && a.number !== questionAyah.number).slice(0, 2);
+            const options = shuffleArray([correctPreviousAyah, ...wrongOptions]);
+            questionArea.innerHTML = `<h3>السؤال ${currentQuestionIndex + 1}: استمع واختر الآية السابقة</h3><audio controls autoplay src="${questionAyah.audio}"></audio>${options.map(opt => `<div class="option-div" data-correct="${opt.number === correctPreviousAyah.number}">${opt.text}</div>`).join('')}`;
+            addChoiceListeners(correctPreviousAyah.text, questionAyah);
+        }
+
+        function generateLocateAyahQuestion() {
+            const ayahIndex = Math.floor(Math.random() * pageAyahs.length);
+            const questionAyah = pageAyahs[ayahIndex];
+            const totalAyahs = pageAyahs.length;
+            let correctLocation;
+            if (ayahIndex < totalAyahs / 3) correctLocation = 'بداية';
+            else if (ayahIndex < (totalAyahs * 2) / 3) correctLocation = 'وسط';
+            else correctLocation = 'نهاية';
+            questionArea.innerHTML = `<h3>السؤال ${currentQuestionIndex + 1}: أين يقع موضع هذه الآية في الصفحة؟</h3><audio controls autoplay src="${questionAyah.audio}"></audio><div class="interactive-area">${['بداية', 'وسط', 'نهاية'].map(loc => `<div class="choice-box" data-correct="${loc === correctLocation}">${loc} الصفحة</div>`).join('')}</div>`;
+            addChoiceListeners(`${correctLocation} الصفحة`, questionAyah);
+        }
+
+        function generateCompleteAyahQuestion() {
+            const longAyahs = pageAyahs.filter(a => a.text.split(' ').length > 8);
+            if (longAyahs.length < 3) return generateChooseNextQuestion();
+            const questionAyah = shuffleArray(longAyahs)[0];
+            const words = questionAyah.text.split(' ');
+            const splitPoint = Math.floor(words.length / 2);
+            const firstHalfText = words.slice(0, splitPoint).join(' ');
+            const correctSecondHalf = words.slice(splitPoint).join(' ');
+            const wrongAyahs = pageAyahs.filter(a => a.number !== questionAyah.number);
+            const wrongOptions = shuffleArray(wrongAyahs).slice(0, 2).map(a => {
+                const wrongWords = a.text.split(' ');
+                const wrongSplitPoint = Math.floor(wrongWords.length / 2);
+                return wrongWords.slice(wrongSplitPoint).join(' ');
+            });
+            const options = shuffleArray([correctSecondHalf, ...wrongOptions]);
+            questionArea.innerHTML = `<h3>السؤال ${currentQuestionIndex + 1}: استمع لبداية الآية، ثم اختر تكملتها الصحيحة</h3><p style="font-family: 'Amiri', serif; font-size: 22px;">"${firstHalfText}..."</p><audio controls autoplay src="${questionAyah.audio}"></audio>${options.map(opt => `<div class="option-div" data-correct="${opt.replace(/'/g, "\\'") === correctSecondHalf.replace(/'/g, "\\'")}">${opt}</div>`).join('')}`;
+            addChoiceListeners(correctSecondHalf, questionAyah);
+        }
+
+        function generateCompleteLastWordQuestion() {
+            const suitableAyahs = pageAyahs.filter(a => a.text.split(' ').length > 3);
+            if (suitableAyahs.length < 4) return generateChooseNextQuestion();
+            const questionAyah = shuffleArray(suitableAyahs)[0];
+            const words = questionAyah.text.split(' ');
+            const correctLastWord = words.pop();
+            const incompleteAyahText = words.join(' ');
+            const wrongOptions = shuffleArray(suitableAyahs.filter(a => a.number !== questionAyah.number)).slice(0, 3).map(a => a.text.split(' ').pop());
+            const options = shuffleArray([correctLastWord, ...wrongOptions]);
+            questionArea.innerHTML = `<h3>السؤال ${currentQuestionIndex + 1}: اختر الكلمة الصحيحة لإكمال الآية التالية:</h3><p style="font-family: 'Amiri', serif; font-size: 22px;">${incompleteAyahText} (...)</p><audio controls autoplay src="${questionAyah.audio}"></audio><div class="interactive-area">${options.map(opt => `<div class="choice-box" data-correct="${opt === correctLastWord}">${opt}</div>`).join('')}</div>`;
+            addChoiceListeners(correctLastWord, questionAyah);
+        }
+
+        function generateLinkStartEndQuestion() {
+            const suitableAyahs = pageAyahs.filter(a => a.text.split(' ').length > 5);
+            if (suitableAyahs.length < 4) return generateChooseNextQuestion();
+            const questionAyah = shuffleArray(suitableAyahs)[0];
+            const words = questionAyah.text.split(' ');
+            const startText = words.slice(0, 3).join(' ') + '...';
+            const correctEnding = '...' + words.slice(-3).join(' ');
+            const wrongOptions = shuffleArray(suitableAyahs.filter(a => a.number !== questionAyah.number))
+                .slice(0, 3)
+                .map(a => '...' + a.text.split(' ').slice(-3).join(' '));
+            const options = shuffleArray([correctEnding, ...wrongOptions]);
+            questionArea.innerHTML = `<h3>السؤال ${currentQuestionIndex + 1}: أي نهاية من الخيارات التالية تكمل بداية الآية المعروضة؟</h3><p style="font-family: 'Amiri', serif; font-size: 22px; border: 1px solid #ccc; padding: 10px; border-radius: 5px;">"${startText}"</p>${options.map(opt => `<div class="option-div" data-correct="${opt === correctEnding}">${opt}</div>`).join('')}`;
+            addChoiceListeners(correctEnding, questionAyah);
+        }
+
+    </script>
+
+</body>
+</html>
